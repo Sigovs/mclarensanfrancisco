@@ -40,15 +40,22 @@ ${ veh.sold == "Sold"
 : ''}
 ```
 
-Apply this in every template that renders `.car-col` cards: the SRP pages and the home slider.
+`printVehicle` exists in **two copies** on the live site:
+
+- the shared inventory template, used by `/all-vehicles/`, `/new-vehicles/`, `/used-vehicles/` and the similar-vehicle cards on the VDP (one identical function on all of them);
+- the home page, which has its own copy for the "Selected Inventory" slider.
+
+Add the branch in both. The `demo` field is already in the card data: the fees block reads `veh.demo == '1'`.
 
 ### 3. Vehicle detail page
 
-In the title block (`.inventory-heading-section > .inventory-optopn-left`), output this element directly before the vehicle `<h1>` when the vehicle's demo flag is `1`:
+The VDP title block is rendered on the server: the page loads its HTML from `/api/cars/{id}`. In that template's title block (`.inventory-heading-section > .inventory-optopn-left`), output this element directly before the vehicle `<h1>` when the vehicle's demo flag is `1`:
 
 ```html
 <div class="demo-tag demo-tag--inline"><span class="demo-tag__kicker">Current</span><span>Demonstrator Vehicle</span></div>
 ```
+
+> **To confirm:** the `demo` field is not visible in the rendered VDP HTML, so check that it is available in the server-side detail template. If it is not, pass it through from the vehicle record. The card change does not depend on this.
 
 ## How it should look
 

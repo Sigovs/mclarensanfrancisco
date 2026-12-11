@@ -64,7 +64,7 @@ footer{padding:32px 0 56px;color:var(--mute);font-size:14px}
   <p class="lead">Demo vehicles must be clearly marked on mclarensanfrancisco.com: on the inventory listing, on the vehicle detail page and on the home page slider. It is one CSS file and two small template changes. No images, and no new data: the feed already has a <code style="background:#2a2c33;color:#fff">demo</code> field.</p>
   <ul class="facts">
     <li><b>1</b><span>CSS file</span></li>
-    <li><b>2</b><span>template changes</span></li>
+    <li><b>2</b><span>templates: cards + VDP</span></li>
     <li><b>3</b><span>places: SRP, VDP, home</span></li>
     <li><b>~15 min</b><span>estimate</span></li>
   </ul>
@@ -168,7 +168,7 @@ footer{padding:32px 0 56px;color:var(--mute);font-size:14px}
   </div></div>
   <div class="step"><div class="num">2</div><div>
     <h3>Inventory cards: one more branch in the overlay condition</h3>
-    <p class="where">In <code>printVehicle</code>, inside <code>.car-col__image</code>, replace the Sold / Sale Pending ternary with the one below. Do this in every template that renders <code>.car-col</code> cards: <code>/all-vehicles/</code>, <code>/new-vehicles/</code>, <code>/used-vehicles/</code> and the home "Selected Inventory" slider.</p>
+    <p class="where">In <code>printVehicle</code>, inside <code>.car-col__image</code>, replace the Sold / Sale Pending ternary with the one below. <code>printVehicle</code> exists in <b>two copies</b> on the live site: the shared inventory template (one identical function on <code>/all-vehicles/</code>, <code>/new-vehicles/</code>, <code>/used-vehicles/</code> and the similar-vehicle cards on the VDP), and the home page's own copy for the "Selected Inventory" slider. Add the branch in both. The <code>demo</code> field is already in the card data: the fees block reads <code>veh.demo == '1'</code>.</p>
     <div class="code"><div class="bar"><span>printVehicle → .car-col__image</span><button class="copy" data-for="c2">Copy</button></div><pre id="c2"><code>${ veh.sold == "Sold"
 ? '&lt;img class="image-overlay img-fluid" alt="Car Sold" src="'+ template_directory_uri +'/images/car-sold.png" /&gt;'
 : veh.pending_sale == '1'
@@ -179,7 +179,8 @@ footer{padding:32px 0 56px;color:var(--mute);font-size:14px}
   </div></div>
   <div class="step"><div class="num">3</div><div>
     <h3>Vehicle detail page: a label before the H1</h3>
-    <p class="where">In the title block (<code>.inventory-heading-section &gt; .inventory-optopn-left</code>), output this element directly before the vehicle <code>&lt;h1&gt;</code> when the vehicle's demo flag is <code>1</code>. The H1 is shown only for orientation.</p>
+    <p class="where">The VDP title block is rendered on the server: the page loads its HTML from <code>/api/cars/{id}</code>. In that template's title block (<code>.inventory-heading-section &gt; .inventory-optopn-left</code>), output this element directly before the vehicle <code>&lt;h1&gt;</code> when the vehicle's demo flag is <code>1</code>. The H1 is shown only for orientation.</p>
+    <p class="where"><b>To confirm:</b> the <code>demo</code> field is not visible in the rendered VDP HTML, so check that it is available in the server-side detail template. If it is not, pass it through from the vehicle record. The card change does not depend on this.</p>
     <div class="code"><div class="bar"><span>VDP → title block</span><button class="copy" data-for="c3">Copy</button></div><pre id="c3"><code>&lt;!-- only when the vehicle's demo flag is "1" --&gt;
 &lt;div class="demo-tag demo-tag--inline"&gt;&lt;span class="demo-tag__kicker"&gt;Current&lt;/span&gt;&lt;span&gt;Demonstrator Vehicle&lt;/span&gt;&lt;/div&gt;
 &lt;h1 class="mb-1 mb-md-3"&gt;2025 McLaren Artura Spider Performance&lt;/h1&gt;</code></pre></div>
