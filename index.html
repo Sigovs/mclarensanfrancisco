@@ -26,7 +26,7 @@ nav.toc{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdro
 nav.toc .wrap{display:flex;gap:4px 24px;overflow-x:auto;white-space:nowrap}
 nav.toc a{flex:none;display:inline-flex;align-items:center;min-height:48px;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px}
 nav.toc a:hover{color:var(--ink)}
-main section{padding:clamp(44px,6vw,72px) 0;border-bottom:1px solid var(--line);scroll-margin-top:48px}
+main section:last-child{border-bottom:0}main section{padding:clamp(44px,6vw,72px) 0;border-bottom:1px solid var(--line);scroll-margin-top:48px}
 main h2{font-size:clamp(26px,3vw,34px);margin-bottom:12px}
 main p{max-width:70ch;margin:0 0 14px}
 p code,li code,.vhead code,td code{font:14px "JetBrains Mono",monospace;background:var(--panel);padding:2px 6px;border-radius:4px}
@@ -61,20 +61,13 @@ footer{padding:32px 0 56px;color:var(--mute);font-size:14px}
 </style></head><body>
 <header><div class="wrap">
   <h1><em>Current Demonstrator Vehicle</em> tag on demo cars</h1>
-  <p class="lead">Demo vehicles must be clearly marked on mclarensanfrancisco.com: on the inventory listing, on the vehicle detail page and on the home page slider. It is one CSS file and two small template changes. No images, and no new data: the feed already has a <code style="background:#2a2c33;color:#fff">demo</code> field.</p>
-  <ul class="facts">
-    <li><b>1</b><span>CSS file</span></li>
-    <li><b>2</b><span>templates: cards + VDP</span></li>
-    <li><b>3</b><span>places: SRP, VDP, home</span></li>
-    <li><b>~15 min</b><span>estimate</span></li>
-  </ul>
-  <div class="links"><a class="pri" href="#install">Install steps</a><a href="demo-tag.css">demo-tag.css</a><a href="https://github.com/Sigovs/mclarensanfrancisco">Repository</a></div>
+  <p class="lead">A tag for vehicles flagged as demo (<code style="background:#2a2c33;color:#fff">demo == '1'</code>): on inventory cards, the home page slider and the vehicle detail page. Below is how it looks on desktop and mobile, and the CSS for the tag.</p>
+  <div class="links"><a class="pri" href="#look">How it looks</a><a href="#css">CSS</a></div>
 </div></header>
-<nav class="toc" aria-label="Sections"><div class="wrap"><a href="#look">How it looks</a><a href="#install">Install</a><a href="#rules">Behaviour</a><a href="#accept">Acceptance</a><a href="#check">Check after deploy</a></div></nav>
 <main class="wrap">
 <section id="look">
   <h2>How it looks</h2>
-  <p>The intended result in all three places, on desktop and on a phone. The screenshots were made by applying the CSS and markup below to the site in a local browser; nothing was changed on the live site.</p>
+  <p>Desktop and mobile, in all three places.</p>
   
   <div class="view">
     <div class="vhead"><h3>Inventory listing (SRP)</h3><p>A dark band across the top of the card photo. <code>/all-vehicles/</code> <code>/new-vehicles/</code> <code>/used-vehicles/</code></p></div>
@@ -99,13 +92,15 @@ footer{padding:32px 0 56px;color:var(--mute);font-size:14px}
   </div>
 </section>
 
-<section id="install">
-  <h2>Install in three steps</h2>
-  <p>The card change sits next to the Sold / Sale Pending overlay that already exists in <code>printVehicle</code>, so it follows the same pattern.</p>
-  <div class="step"><div class="num">1</div><div>
-    <h3>Add the CSS to the theme</h3>
-    <p class="where">Append to the theme stylesheet, or enqueue it as its own file. It uses only the theme's font (McLaren Sans Display) and colours (<code>#17181d</code>, CTA gradient <code>#FF8A1C → #FF3914</code>).</p>
-    <div class="code"><div class="bar"><span>demo-tag.css</span><button class="copy" data-for="c1">Copy</button></div><pre id="c1"><code>/* "Current Demonstrator Vehicle" tag.
+<section id="css">
+  <h2>CSS</h2>
+  <p>The tag uses the theme's own font (McLaren Sans Display) and colours (<code>#17181d</code>, gradient <code>#FF8A1C → #FF3914</code>).</p>
+  <div class="code"><div class="bar"><span>Markup</span><button class="copy" data-for="c0">Copy</button></div><pre id="c0"><code>&lt;!-- card: inside the photo container --&gt;
+&lt;div class="demo-tag"&gt;&lt;span class="demo-tag__kicker"&gt;Current&lt;/span&gt;&lt;span&gt;Demonstrator Vehicle&lt;/span&gt;&lt;/div&gt;
+
+&lt;!-- vehicle detail page: above the title --&gt;
+&lt;div class="demo-tag demo-tag--inline"&gt;&lt;span class="demo-tag__kicker"&gt;Current&lt;/span&gt;&lt;span&gt;Demonstrator Vehicle&lt;/span&gt;&lt;/div&gt;</code></pre></div>
+  <div class="code" style="margin-top:20px"><div class="bar"><span>demo-tag.css</span><button class="copy" data-for="c1">Copy</button></div><pre id="c1" style="max-height:none"><code>/* "Current Demonstrator Vehicle" tag.
    Shown when the vehicle's `demo` field is "1".
    Card (.car-col__image):      band across the top of the photo, never over the car.
    Detail page (--inline):      label above the vehicle title.
@@ -165,62 +160,9 @@ footer{padding:32px 0 56px;color:var(--mute);font-size:14px}
 @media (min-width: 768px) {
   .demo-tag--inline { flex-direction: row; align-items: baseline; gap: 0.55em; font-size: 15px; padding: 10px 18px 12px; }
 }</code></pre></div>
-  </div></div>
-  <div class="step"><div class="num">2</div><div>
-    <h3>Inventory cards: one more branch in the overlay condition</h3>
-    <p class="where">In <code>printVehicle</code>, inside <code>.car-col__image</code>, replace the Sold / Sale Pending ternary with the one below. <code>printVehicle</code> exists in <b>two copies</b> on the live site: the shared inventory template (one identical function on <code>/all-vehicles/</code>, <code>/new-vehicles/</code>, <code>/used-vehicles/</code> and the similar-vehicle cards on the VDP), and the home page's own copy for the "Selected Inventory" slider. Add the branch in both. The <code>demo</code> field is already in the card data: the fees block reads <code>veh.demo == '1'</code>.</p>
-    <div class="code"><div class="bar"><span>printVehicle → .car-col__image</span><button class="copy" data-for="c2">Copy</button></div><pre id="c2"><code>${ veh.sold == "Sold"
-? '&lt;img class="image-overlay img-fluid" alt="Car Sold" src="'+ template_directory_uri +'/images/car-sold.png" /&gt;'
-: veh.pending_sale == '1'
-? '&lt;img class="image-overlay img-fluid" alt="Car Sale Pending" src="'+ template_directory_uri +'/images/car-sale-pending.png" /&gt;'
-: veh.demo == '1'
-? '&lt;div class="demo-tag"&gt;&lt;span class="demo-tag__kicker"&gt;Current&lt;/span&gt;&lt;span&gt;Demonstrator Vehicle&lt;/span&gt;&lt;/div&gt;'
-: ''}</code></pre></div>
-  </div></div>
-  <div class="step"><div class="num">3</div><div>
-    <h3>Vehicle detail page: a label before the H1</h3>
-    <p class="where">The VDP title block is rendered on the server: the page loads its HTML from <code>/api/cars/{id}</code>. In that template's title block (<code>.inventory-heading-section &gt; .inventory-optopn-left</code>), output this element directly before the vehicle <code>&lt;h1&gt;</code> when the vehicle's demo flag is <code>1</code>. The H1 is shown only for orientation.</p>
-    <p class="where"><b>To confirm:</b> the <code>demo</code> field is not visible in the rendered VDP HTML, so check that it is available in the server-side detail template. If it is not, pass it through from the vehicle record. The card change does not depend on this.</p>
-    <div class="code"><div class="bar"><span>VDP → title block</span><button class="copy" data-for="c3">Copy</button></div><pre id="c3"><code>&lt;!-- only when the vehicle's demo flag is "1" --&gt;
-&lt;div class="demo-tag demo-tag--inline"&gt;&lt;span class="demo-tag__kicker"&gt;Current&lt;/span&gt;&lt;span&gt;Demonstrator Vehicle&lt;/span&gt;&lt;/div&gt;
-&lt;h1 class="mb-1 mb-md-3"&gt;2025 McLaren Artura Spider Performance&lt;/h1&gt;</code></pre></div>
-  </div></div>
-</section>
-
-<section id="rules">
-  <h2>How it behaves</h2>
-  <ul class="rules">
-    <li><b>Driven by data.</b> It appears for every vehicle with <code>demo == '1'</code> in the feed. Nobody tags cars by hand.</li>
-    <li><b>Sold and Sale Pending win.</b> A demo car that is sold or pending shows only that overlay, never two at once.</li>
-    <li><b>The car stays visible.</b> On cards the band covers only the top strip of the photo. It has <code>pointer-events: none</code>, so the photo link still works.</li>
-    <li><b>Same component, two layouts.</b> On cards it is always two lines, centred. On the VDP it is one line on desktop and two on phones, and the box hugs the text.</li>
-  </ul>
-</section>
-
-<section id="accept">
-  <h2>Acceptance criteria</h2>
-  <ul class="check">
-    <li>Every vehicle with <code>demo == '1'</code> shows the tag on its SRP card, its home-slider card and its VDP.</li>
-    <li>Vehicles without the flag look exactly as before.</li>
-    <li>A demo vehicle that is Sold or Sale Pending shows only the Sold / Pending overlay.</li>
-    <li>Clicking the card photo still opens the vehicle.</li>
-    <li>On phones the VDP label breaks into two lines and the box fits the text.</li>
-    <li>Checked at 1920, 1440, 1024, 768 and 390 px: no text touches an edge, nothing overflows horizontally.</li>
-  </ul>
-</section>
-
-<section id="check">
-  <h2>Check after deploy</h2>
-  <p>These vehicles currently carry the demo flag in the feed. Each should show the tag on its card and on its detail page.</p>
-  <table><thead><tr><th>Vehicle</th><th>Stock #</th><th>Detail page</th></tr></thead><tbody>
-    <tr><td>2024 McLaren 750S Spider</td><td>RW008217</td><td><code>/used-vehicle-2024-mclaren-750s-spider-c-15/</code></td></tr>
-    <tr><td>2025 McLaren Artura Spider Performance</td><td>SW003166</td><td><code>/used-vehicle-2025-mclaren-artura-spider-performance-c-24/</code></td></tr>
-    <tr><td>2027 McLaren GTS TechLux</td><td>VW003698</td><td><code>/used-vehicle-2027-mclaren-gts-techlux-c-97/</code></td></tr>
-  </tbody></table>
-  <p style="margin-top:20px;color:var(--mute)">Out of scope: changing which vehicles are flagged as demo. That comes from the inventory feed.</p>
 </section>
 </main>
-<footer class="wrap">Text is 14–15px with inner padding at every width. Contrast is about 6:1 for orange on the dark plate and higher for white.</footer>
+
 <script>{
   for (const b of document.querySelectorAll('.copy')) b.addEventListener('click', async () => {
     const el = document.getElementById(b.dataset.for);
